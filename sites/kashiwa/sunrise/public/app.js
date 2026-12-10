@@ -114,8 +114,8 @@ function awake(T) {
 }
 
 // ---- twilight overlay (canvas source) ----
-const BBOX = [85, -5, 195, 66];
-const OW = 704, OH = 640;
+const BBOX = [60, -10, 220, 80];
+const OW = 896, OH = 832;
 const overlay = document.createElement('canvas');
 overlay.width = OW; overlay.height = OH;
 const octx = overlay.getContext('2d');
@@ -211,14 +211,14 @@ const lightsLayer = {
   },
 };
 
-const dem = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+const dem = 'https://tiles.mapterhorn.com/{z}/{x}/{y}.webp';
 const style = {
   version: 8,
   glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
   sources: {
     ofm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
-    dem: { type: 'raster-dem', tiles: [dem], tileSize: 256, maxzoom: 12, encoding: 'terrarium', attribution: '<a href="https://registry.opendata.aws/terrain-tiles/" target="_blank">AWS Terrain Tiles</a>' },
-    demTerrain: { type: 'raster-dem', tiles: [dem], tileSize: 256, maxzoom: 11, encoding: 'terrarium' },
+    dem: { type: 'raster-dem', tiles: [dem], tileSize: 512, maxzoom: 12, encoding: 'terrarium', attribution: '<a href="https://mapterhorn.com/attribution" target="_blank">© Mapterhorn</a>（国土地理院 数値標高モデルを含む）' },
+    demTerrain: { type: 'raster-dem', tiles: [dem], tileSize: 512, maxzoom: 11, encoding: 'terrarium' },
     twilight: { type: 'canvas', canvas: overlay, animate: false, coordinates: [[BBOX[0], BBOX[3]], [BBOX[2], BBOX[3]], [BBOX[2], BBOX[1]], [BBOX[0], BBOX[1]]] },
   },
   layers: [
@@ -231,14 +231,14 @@ const style = {
     { id: 'twilight', type: 'raster', source: 'twilight', paint: { 'raster-fade-duration': 0, 'raster-resampling': 'linear' } },
     { id: 'place', type: 'symbol', source: 'ofm', 'source-layer': 'place', minzoom: 7.5,
       filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]],
-      layout: { 'text-field': ['coalesce', ['get', 'name:ja'], ['get', 'name']], 'text-font': ['Noto Sans Regular'], 'text-size': 11 },
-      paint: { 'text-color': 'rgba(255,255,255,.75)', 'text-halo-color': 'rgba(10,12,30,.6)', 'text-halo-width': 1.2 } },
+      layout: { 'text-field': ['coalesce', ['get', 'name:ja'], ['get', 'name']], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 7.5, 12, 11, 15], 'text-letter-spacing': 0.05 },
+      paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(8,10,28,.9)', 'text-halo-width': 1.8, 'text-halo-blur': 0.4 } },
   ],
 };
 const map = new maplibregl.Map({
   container: 'map', style, bounds: [[123, 24.5], [146.2, 45.6]],
   fitBoundsOptions: { padding: { top: 190, bottom: 170, left: 12, right: 12 } },
-  maxBounds: [[88, -2], [192, 63]], maxPitch: 75, attributionControl: false, hash: false,
+  pitch: 48, maxBounds: [[88, -2], [192, 63]], maxPitch: 75, attributionControl: false, hash: false,
 });
 map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: '人口: 総務省統計局 令和2年国勢調査' }), 'bottom-right');
 map.once('load', () => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
@@ -259,13 +259,13 @@ const birds = $('birds'), bctx = birds.getContext('2d');
 let dpr = 1;
 function resizeBirds() { dpr = Math.min(devicePixelRatio || 1, 2); birds.width = innerWidth * dpr; birds.height = innerHeight * dpr; }
 addEventListener('resize', resizeBirds); resizeBirds();
-const FORMATION = [[0, 0, 1.0, 0.0], [-120, 70, 0.9, 0.31], [-110, -80, 0.85, 0.57], [-235, 140, 0.8, 0.12], [-230, -150, 0.75, 0.83]];
+const FORMATION = [[0, 0, 1.0, 0.0], [-120, 70, 0.9, 0.31], [-110, -80, 0.85, 0.57]];
 function crane(ctx, x, y, s, ang, phase, rim, day) {
   const f = Math.cos(phase * 2 * Math.PI);
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s);
   // pale cranes against the night sky, backlit silhouettes once the sky is bright
   const mixc = (a, b) => a.map((v, i) => Math.round(v + (b[i] - v) * day)).join(',');
-  const body = `rgba(${mixc([232, 226, 238], [16, 18, 34])},0.85)`, edge = `rgba(255,205,150,${0.55 * rim})`;
+  const body = `rgba(${mixc([232, 226, 238], [16, 18, 34])},0.7)`, edge = `rgba(255,205,150,${0.55 * rim})`;
   ctx.fillStyle = body; ctx.strokeStyle = edge; ctx.lineWidth = 1.2 / s;
   const wing = (dy, shade) => {
     const k = f * dy;
@@ -309,14 +309,14 @@ function drawBirds(now, rim, day) {
     bctx.globalAlpha = smooth(0, 0.06, u) * (1 - smooth(0.92, 1, u));
     for (const [dx, dy, ss, ph] of FORMATION) {
       const bx = x + (dx * c - dy * sn) * grow, by = y + (dx * sn + dy * c) * grow + 6 * grow * Math.sin(sec * 2 + ph * 6);
-      crane(bctx, bx, by, 1.15 * ss * grow, fl.ang, sec / 1.3 + ph, rim, day);
+      crane(bctx, bx, by, 0.7 * ss * grow, fl.ang, sec / 1.3 + ph, rim, day);
     }
   }
   bctx.globalAlpha = 1;
 }
 
 // ---- view update ----
-let T = 0, playing = false, speed = 1, dirty = true, terrainOn = false;
+let T = 0, playing = false, speed = 1, dirty = true, terrainOn = true;
 function skyFor(alt) {
   const k = smooth(-10, 4, alt), warm = smooth(-8, -1, alt) * (1 - smooth(1, 8, alt));
   const mix = (a, b, u) => a.map((x, i) => Math.round(x + (b[i] - x) * u));
@@ -339,7 +339,7 @@ function render() {
   $('count').textContent = Math.round(n).toLocaleString('ja-JP');
   $('pct').textContent = `全人口の ${(100 * n / mesh.total).toFixed(n > 0 && n < mesh.total ? 1 : 0)}%`;
   const z = map.getZoom();
-  for (const m of markers) m.lbl.style.opacity = z < m.minz ? 0 : T >= m.sr ? 1 : 0.42;
+  for (const m of markers) m.lbl.style.opacity = z < m.minz ? 0 : T >= m.sr ? 1 : 0.78;
   $('slider').value = T;
   map.triggerRepaint();
 }
@@ -399,7 +399,7 @@ function frame(now) {
     T += dt * speed * (D.end - D.start) / 40;
     if (T >= D.end) { T = D.end; setPlaying(false); }
     dirty = true;
-    if (cranesOn && now >= nextFlock) { spawnFlock(now); nextFlock = now + 16000; }
+    if (cranesOn && now >= nextFlock) { spawnFlock(now); nextFlock = now + 24000; }
   }
   if (dirty && now - lastRender > 33) { render(); dirty = false; lastRender = now; }
   if (cranesOn || birdsDirty) drawBirds(now, smooth(-6, 0, centerAlt), smooth(-5, 3, centerAlt));
@@ -439,6 +439,7 @@ map.on('click', (e) => {
 const ready = Promise.all([loadMesh(), new Promise((r) => map.on('load', r))]);
 ready.then(() => {
   map.addLayer(lightsLayer, 'place');
+  if (terrainOn) map.setTerrain({ source: 'demTerrain', exaggeration: 1.6 });
   const q = params.get('date');
   const str = q && /^\d{4}-\d{2}-\d{2}$/.test(q) && q >= '1901-01-01' && q <= '2099-12-31' ? q : jstToday(1);
   applyDate(str);
