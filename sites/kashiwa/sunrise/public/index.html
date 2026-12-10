@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>朝日が日本を渡る｜日の出マップ</title>
+<meta name="description" content="選んだ日の朝日が、日本列島を東から西へ渡っていく様子を地図で再生します。1kmメッシュ人口から「朝を迎えた人」の数も表示します。">
+<meta property="og:title" content="朝日が日本を渡る｜日の出マップ">
+<meta property="og:description" content="選んだ日の朝日が日本列島を渡っていく様子と、朝を迎えた人の数を地図で再生します。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kashiwa.co-place.com/sunrise/">
+<meta name="theme-color" content="#0b0e1f">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FV6J90KCJL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-FV6J90KCJL');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&family=Noto+Serif+JP:wght@300;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./vendor/maplibre-gl.css">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<div id="map"></div>
+<canvas id="birds" aria-hidden="true"></canvas>
+<div id="shade" aria-hidden="true"></div>
+
+<header id="hud">
+  <h1>朝日が日本を渡る</h1>
+  <label class="date"><input type="date" id="date" min="1901-01-01" max="2099-12-31" aria-label="日付"><span id="dateLabel"></span></label>
+  <div id="clock" class="num">--:--</div>
+  <div id="counter"><span class="label">朝を迎えた人</span><span id="count" class="num">0</span><span class="unit">人</span><span id="pct" class="num"></span></div>
+</header>
+
+<section id="extremes" aria-label="この日の日の出"></section>
+
+<nav id="controls" aria-label="再生操作">
+  <button id="play" class="round" aria-label="再生"><svg viewBox="0 0 24 24"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
+  <div class="track">
+    <input type="range" id="slider" min="0" max="100" step="1" aria-label="時刻">
+    <div class="ticks num"><span id="tStart"></span><span id="tEnd"></span></div>
+  </div>
+  <div class="tools">
+    <button id="speed" class="pill num" aria-label="再生速度">×1</button>
+    <button id="b3d" class="pill" aria-pressed="false">3D</button>
+    <button id="bcrane" class="pill" aria-pressed="true">鶴</button>
+    <button id="binfo" class="pill" aria-label="このマップについて">i</button>
+  </div>
+</nav>
+
+<dialog id="info">
+  <form method="dialog"><button class="close" aria-label="閉じる">×</button></form>
+  <h2>朝日が日本を渡る</h2>
+  <p>選んだ日の朝、日本列島のどこから順に日が昇るかを再生する地図です。地図の色は、各地点の太陽の高さ（夜・薄明・朝焼け・昼）を計算して塗り分けています。地形の陰影も、その時刻の太陽の方角に合わせて動きます。</p>
+  <p>光の点は、2020年国勢調査の1kmメッシュ人口です。日の出を迎えたメッシュから金色に光って消え、その人口を「朝を迎えた人」として足し上げています。地図をタップすると、その地点の日の出時刻を確認できます。</p>
+  <h3>注意</h3>
+  <ul>
+    <li>日の出時刻は、海抜0mで地平線が開けた場合の計算値（大気差を含む）です。山や建物、標高によって実際の見え方は変わります。</li>
+    <li>人口は日付によらず2020年の値です。秘匿処理されたメッシュの一部は含まれていないため、合計は国勢調査の総数よりわずかに少なくなります。</li>
+  </ul>
+  <h3>出典</h3>
+  <ul class="src">
+    <li>人口：<a href="https://www.e-stat.go.jp/gis/statmap-search?type=1" target="_blank" rel="noopener">総務省統計局「令和2年国勢調査 地域メッシュ統計（1kmメッシュ）」</a>（e-Stat）を加工して作成</li>
+    <li>日の出：NOAAの太陽位置計算式による計算値。主要地点は国立天文台 暦計算室の値と照合</li>
+    <li>地図：<a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></li>
+    <li>地形：<a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>（Mapzen ほか）</li>
+    <li>描画：<a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre GL JS</a>（BSD-3-Clause）</li>
+  </ul>
+  <p class="foot"><a href="/">柏たなかマップログ トップ</a></p>
+</dialog>
+
+<div id="loading">データを読み込んでいます…</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
