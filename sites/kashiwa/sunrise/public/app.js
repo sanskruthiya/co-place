@@ -114,8 +114,8 @@ function awake(T) {
 }
 
 // ---- twilight overlay (canvas source) ----
-const BBOX = [100, 5, 180, 62];
-const OW = 512, OH = 512;
+const BBOX = [85, -5, 195, 66];
+const OW = 704, OH = 640;
 const overlay = document.createElement('canvas');
 overlay.width = OW; overlay.height = OH;
 const octx = overlay.getContext('2d');
@@ -238,7 +238,7 @@ const style = {
 const map = new maplibregl.Map({
   container: 'map', style, bounds: [[123, 24.5], [146.2, 45.6]],
   fitBoundsOptions: { padding: { top: 190, bottom: 170, left: 12, right: 12 } },
-  maxPitch: 75, attributionControl: false, hash: false,
+  maxBounds: [[88, -2], [192, 63]], maxPitch: 75, attributionControl: false, hash: false,
 });
 map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: '人口: 総務省統計局 令和2年国勢調査' }), 'bottom-right');
 map.once('load', () => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
