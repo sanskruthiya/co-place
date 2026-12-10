@@ -375,7 +375,7 @@ function syncUrl() {
     const u = new URL(location.href);
     u.searchParams.set('date', D.str);
     const sec = Math.round(T) % 60;
-    if (!playing && T > D.start) u.searchParams.set('t', fmt(T).padStart(5, '0') + (sec ? ':' + String(sec).padStart(2, '0') : '')); else u.searchParams.delete('t');
+    if (!playing) u.searchParams.set('t', fmt(T).padStart(5, '0') + (sec ? ':' + String(sec).padStart(2, '0') : '')); else u.searchParams.delete('t');
     history.replaceState(null, '', u);
   }, 400);
 }
