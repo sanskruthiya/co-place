@@ -352,6 +352,7 @@ function renderExtremes() {
 }
 
 function applyDate(str, keepT = false) {
+  popup?.remove();
   setDateParams(str);
   computeDay();
   const slider = $('slider');
@@ -425,10 +426,12 @@ $('bcrane').addEventListener('click', (e) => {
 });
 $('binfo').addEventListener('click', () => $('info').showModal());
 map.on('move', () => { dirty = true; });
+let popup = null;
 map.on('click', (e) => {
   const { lat, lng } = e.lngLat;
   const sr = exactSunrise(lat, lng);
-  new maplibregl.Popup({ offset: 8 }).setLngLat(e.lngLat)
+  popup?.remove();
+  popup = new maplibregl.Popup({ offset: 8 }).setLngLat(e.lngLat)
     .setHTML(`この地点の日の出 <b class="num">${fmt(sr)}</b><small>${D.y}年${D.m}月${D.d}日・海抜0mでの計算値</small>`).addTo(map);
 });
 
