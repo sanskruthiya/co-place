@@ -373,7 +373,8 @@ function syncUrl() {
   urlTimer = setTimeout(() => {
     const u = new URL(location.href);
     u.searchParams.set('date', D.str);
-    if (!playing && T > D.start) u.searchParams.set('t', fmt(T).padStart(5, '0')); else u.searchParams.delete('t');
+    const sec = Math.round(T) % 60;
+    if (!playing && T > D.start) u.searchParams.set('t', fmt(T).padStart(5, '0') + (sec ? ':' + String(sec).padStart(2, '0') : '')); else u.searchParams.delete('t');
     history.replaceState(null, '', u);
   }, 400);
 }
@@ -438,8 +439,8 @@ ready.then(() => {
   const q = params.get('date');
   const str = q && /^\d{4}-\d{2}-\d{2}$/.test(q) && q >= '1901-01-01' && q <= '2099-12-31' ? q : jstToday(1);
   applyDate(str);
-  const qt = /^(\d{1,2}):(\d{2})$/.exec(params.get('t') || '');
-  if (qt) T = clamp(qt[1] * 3600 + qt[2] * 60, D.start, D.end);
+  const qt = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(params.get('t') || '');
+  if (qt) T = clamp(qt[1] * 3600 + qt[2] * 60 + Number(qt[3] || 0), D.start, D.end);
   render();
   $('loading').classList.add('done');
   window.app = { map, flocks: () => flocks.map((f) => ({ ...f, age: performance.now() - f.t0 })), get T() { return T; }, set T(v) { T = v; dirty = true; }, D: () => D, cities: () => CITIES.map((c) => [c.name, fmt(c.sr)]), places: () => PLACES.map((p) => [p.name, fmt(p.sr)]) };
