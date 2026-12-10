@@ -243,7 +243,15 @@ const map = new maplibregl.Map({
 map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: '人口: 総務省統計局 令和2年国勢調査' }), 'bottom-right');
 map.once('load', () => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
 map.touchZoomRotate.disableRotation();
-if (innerWidth > innerHeight) { const c = map.getCenter(); map.jumpTo({ zoom: map.getZoom() + 0.5, center: [c.lng + 0.6, c.lat - 0.8] }); }
+if (innerWidth > innerHeight) {
+  const c = map.getCenter(), z = map.getZoom();
+  const fits = () => map.project([123.0, 24.45]).x >= 16 && map.project([145.8, 43.38]).x <= innerWidth - 16;
+  for (let dz = 0.5; dz > 0; dz -= 0.1) {
+    map.jumpTo({ zoom: z + dz, center: [c.lng + 1.2 * dz, c.lat - 1.6 * dz] });
+    if (fits()) break;
+    map.jumpTo({ zoom: z, center: c });
+  }
+}
 
 const markers = CITIES.map((c) => {
   const el = document.createElement('div');
