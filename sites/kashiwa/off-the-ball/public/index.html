@@ -2816,7 +2816,7 @@ function renderExplorer() {
   expClub = sel.id;
 
   const q = expSearch.trim().toLowerCase();
-  const minW = q ? 1 : (expMode === "player" ? expMinW : 1);
+  const minW = q ? 1 : expMinW;
   const matchEdge = (e) => {
     if (!q) return true;
     return e.source.toLowerCase().includes(q) || e.target.toLowerCase().includes(q)
@@ -2920,6 +2920,8 @@ expBtnPlayer.addEventListener("click", () => {
 });
 expBtnMgr.addEventListener("click", () => {
   expMode = "manager";
+  expMinW = 1;
+  expMinWSelect.value = "1";
   expBtnMgr.classList.add("active");
   expBtnPlayer.classList.remove("active");
   populateExplorerSelect();
